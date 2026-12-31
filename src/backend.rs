@@ -457,6 +457,29 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn default_operator_roundtrip_uses_mini_moka() -> Result<()> {
+        let op = Operator::new(MiniMokaBuilder::default())?;
+        assert_eq!(op.info().scheme(), MINI_MOKA_SCHEME);
+
+        op.write("hello/world.txt", "hello").await?;
+        assert_eq!(op.read("hello/world.txt").await?.to_vec(), b"hello");
+        assert_eq!(op.stat("hello/world.txt").await?.content_length(), 5);
+
+        let entries = op.list_with("hello/").recursive(true).await?;
+        assert_eq!(
+            entries.iter().map(|entry| entry.path()).collect::<Vec<_>>(),
+            ["hello/world.txt"]
+        );
+
+        op.delete("hello/world.txt").await?;
+        assert_eq!(
+            op.stat("hello/world.txt").await.unwrap_err().kind(),
+            ErrorKind::NotFound
+        );
+        Ok(())
+    }
+
+    #[tokio::test]
     async fn test_create_dir_root_and_list() -> Result<()> {
         for root in ["/", "/sub/"] {
             let builder = if root == "/" {
