@@ -5,9 +5,9 @@
 [![docs.rs](https://docs.rs/opendal-service-mini-moka/badge.svg)](https://docs.rs/opendal-service-mini-moka)
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://github.com/opendal-contrib/opendal-service-mini-moka/blob/main/LICENSE)
 
-> **Note:** `opendal-service-mini-moka` is an independent community-maintained
-> project developed and released outside the Apache Software Foundation (ASF).
-> It is derived from the Mini Moka service implementation in Apache OpenDAL.
+> **Note:** `opendal-service-mini-moka` is independently developed and released,
+> and community-maintained outside the Apache Software Foundation (ASF). It is
+> derived from the Mini Moka service implementation in Apache OpenDAL.
 > The Apache OpenDAL PMC does not maintain, audit, endorse, provide user support, or handle security/CVE reports for this project.
 > Apache OpenDAL, OpenDAL, and Apache are trademarks of the Apache Software Foundation.
 
