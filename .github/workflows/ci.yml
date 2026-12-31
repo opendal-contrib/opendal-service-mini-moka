@@ -88,10 +88,14 @@ jobs:
               echo "missing $member in $archive" >&2
               exit 1
             fi
-            if ! tar -tvzf "$archive" "$member" | grep -q '^-'; then
-              echo "$member is not a regular file" >&2
-              exit 1
-            fi
+            entry="$(tar -tvzf "$archive" "$member")"
+            case "$entry" in
+              -*) ;;
+              *)
+                echo "$member is not a regular file" >&2
+                exit 1
+                ;;
+            esac
           done
 
       - name: Check rustdoc
