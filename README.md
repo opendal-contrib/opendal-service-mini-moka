@@ -9,6 +9,42 @@
 for applications built with Apache OpenDAL™.
 
 
+## Configuration-free usage
+
+Mini Moka runs in-process and needs no environment variables, credentials, files,
+or external service setup. `MiniMoka::default()` builds an empty cache with no
+configuration; optional `max_capacity`, `time_to_live`, `time_to_idle`, and `root`
+settings can be set on the builder or through URI options after registration.
+
+```rust
+use opendal_core::{ErrorKind, Operator, Result};
+use opendal_service_mini_moka::MiniMoka;
+
+#[tokio::main]
+async fn main() -> Result<()> {
+    let op = Operator::new(MiniMoka::default())?;
+    assert_eq!(op.info().scheme(), "mini-moka");
+
+    op.write("hello.txt", "hello, mini-moka").await?;
+    assert_eq!(
+        op.read("hello.txt").await?.to_vec(),
+        b"hello, mini-moka"
+    );
+
+    let entries = op.list("/").await?;
+    assert_eq!(entries.len(), 1);
+    assert_eq!(entries[0].path(), "hello.txt");
+
+    op.delete("hello.txt").await?;
+    assert_eq!(
+        op.stat("hello.txt").await.unwrap_err().kind(),
+        ErrorKind::NotFound
+    );
+    Ok(())
+}
+```
+
+
 ## Use with `opendal-core`
 
 Add the split crates directly:
@@ -38,6 +74,23 @@ fn register_for_uri() {
 Services that send HTTP requests also require an HTTP transport in
 `OperationContext`. See the
 [`opendal-core` composition example](https://crates.io/crates/opendal-core).
+
+## Testing
+
+The behavior tests exercise the real `mini-moka` cache through `MiniMoka` and `Operator`,
+covering write, read, stat, list, delete, root handling, TTL/TTI validation, and
+prefix filtering. The README example also runs as a documentation test. No
+environment variables, `.env` file, test fixtures, or external service
+is required.
+
+Run the same test entry point locally and in CI:
+
+```shell
+cargo test
+```
+
+The `CI` workflow runs `cargo test` on Rust 1.95 and stable, along with
+formatting, Clippy, and rustdoc checks.
 
 ## Documentation
 

@@ -17,9 +17,11 @@ Inspect the effective capability set with [`opendal_core::Operator::info`] and
 
 ## Configuration
 
-Use [`crate::MiniMokaConfig`] for serializable configuration and this builder's
-methods for direct construction. The field and method documentation defines
-accepted values, defaults, and environment interaction.
+This service runs in-process and requires no environment variables or external
+setup. [`crate::MiniMoka::default()`](crate::MiniMoka) builds an empty cache
+without configuration. Optional capacity, expiration, and root settings are
+available through the builder methods and [`crate::MiniMokaConfig`]; their
+documentation defines accepted values and defaults.
 
 ## Notes
 
