@@ -59,6 +59,45 @@ jobs:
       - name: Unit and doc tests
         run: cargo test
 
+      - name: Verify package contents
+        if: matrix.toolchain == 'stable'
+        run: |
+          set -euo pipefail
+          dangling="$(find . -path ./.git -prune -o -xtype l -print -quit)"
+          if [ -n "$dangling" ]; then
+            echo "dangling symlink found: $dangling" >&2
+            exit 1
+          fi
+          for file in LICENSE NOTICE; do
+            if [ -L "$file" ] || [ ! -f "$file" ]; then
+              echo "$file must be a regular file" >&2
+              exit 1
+            fi
+          done
+          cargo package --locked
+          archive="$(find target/package -maxdepth 1 -name 'opendal-service-mini-moka-*.crate' -print -quit)"
+          if [ -z "$archive" ]; then
+            echo "package archive not found" >&2
+            exit 1
+          fi
+          prefix="$(basename "$archive" .crate)"
+          listing="$(tar -tzf "$archive")"
+          for file in LICENSE NOTICE; do
+            member="$prefix/$file"
+            if ! grep -Fxq "$member" <<<"$listing"; then
+              echo "missing $member in $archive" >&2
+              exit 1
+            fi
+            entry="$(tar -tvzf "$archive" "$member")"
+            case "$entry" in
+              -*) ;;
+              *)
+                echo "$member is not a regular file" >&2
+                exit 1
+                ;;
+            esac
+          done
+
       - name: Check rustdoc
         if: matrix.toolchain == 'stable'
         env:

@@ -1,13 +1,24 @@
-# Apache OpenDAL™ Mini Moka Service
+# opendal-service-mini-moka
 
 [![CI](https://github.com/opendal-contrib/opendal-service-mini-moka/actions/workflows/ci.yml/badge.svg)](https://github.com/opendal-contrib/opendal-service-mini-moka/actions/workflows/ci.yml)
+[![Crates.io](https://img.shields.io/crates/v/opendal-service-mini-moka.svg)](https://crates.io/crates/opendal-service-mini-moka)
+[![docs.rs](https://docs.rs/opendal-service-mini-moka/badge.svg)](https://docs.rs/opendal-service-mini-moka)
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://github.com/opendal-contrib/opendal-service-mini-moka/blob/main/LICENSE)
 
-> **Note:** This project is maintained by the Apache OpenDAL™ PMC as a community-supported out-of-tree component under `opendal-contrib`. It is developed and released independently outside the Apache Software Foundation (ASF) release process. Apache OpenDAL, OpenDAL, and Apache are trademarks of the Apache Software Foundation.
+> **Note:** `opendal-service-mini-moka` is independently developed and released,
+> and community-maintained outside the Apache Software Foundation (ASF). It is
+> derived from the Mini Moka service implementation in Apache OpenDAL.
+> The Apache OpenDAL PMC does not maintain, audit, endorse, provide user support, or handle security/CVE reports for this project.
+> Apache OpenDAL, OpenDAL, and Apache are trademarks of the Apache Software Foundation.
 
 `opendal-service-mini-moka` provides an in-process cache backend backed by `mini-moka`
 for applications built with Apache OpenDAL™.
 
+## Compatibility
+
+| `opendal-service-mini-moka` | `opendal-core` |
+| --- | --- |
+| 0.60 | 0.60 |
 
 ## Configuration-free usage
 
@@ -44,7 +55,6 @@ async fn main() -> Result<()> {
 }
 ```
 
-
 ## Use with `opendal-core`
 
 Add the split crates directly:
@@ -56,32 +66,35 @@ cargo add opendal-core opendal-service-mini-moka
 Pass a configured service builder to `Operator::new`:
 
 ```rust
-use opendal_core::{Operator, OperatorRegistry, Result};
-use opendal_service_mini_moka::{register_mini_moka_service, MiniMoka};
+use opendal_core::{Operator, Result};
+use opendal_service_mini_moka::MiniMoka;
 
 fn build_operator(builder: MiniMoka) -> Result<Operator> {
     Operator::new(builder)
 }
+```
 
-fn register_for_uri() {
+For scheme-driven construction through `Operator::from_uri` or `Operator::via_iter`,
+register the `mini-moka` scheme with the global `OperatorRegistry` first:
+
+```rust
+use opendal_core::{Operator, OperatorRegistry, Result};
+use opendal_service_mini_moka::register_mini_moka_service;
+
+fn open_from_uri() -> Result<Operator> {
     register_mini_moka_service(OperatorRegistry::get());
+    Operator::from_uri("mini-moka:///cache?time_to_live=300s")
 }
 ```
 
-`register_for_uri` is only needed for scheme-driven construction through
-`Operator::from_uri` or `Operator::via_iter`.
-
-Services that send HTTP requests also require an HTTP transport in
-`OperationContext`. See the
-[`opendal-core` composition example](https://crates.io/crates/opendal-core).
+Direct `Operator::new` construction does not require registration.
 
 ## Testing
 
 The behavior tests exercise the real `mini-moka` cache through `MiniMoka` and `Operator`,
 covering write, read, stat, list, delete, root handling, TTL/TTI validation, and
 prefix filtering. The README example also runs as a documentation test. No
-environment variables, `.env` file, test fixtures, or external service
-is required.
+environment variables, `.env` file, or external service is required.
 
 Run the same test entry point locally and in CI:
 
@@ -90,13 +103,15 @@ cargo test
 ```
 
 The `CI` workflow runs `cargo test` on Rust 1.95 and stable, along with
-formatting, Clippy, and rustdoc checks.
+formatting, Clippy, and rustdoc checks. On stable, it also runs
+`cargo package --locked` and verifies that the packaged crate contains regular
+`LICENSE` and `NOTICE` files.
 
 ## Documentation
 
-- [Service configuration and examples](https://opendal.apache.org/services/mini-moka)
 - [Rust API documentation](https://docs.rs/opendal-service-mini-moka)
-- [Apache OpenDAL documentation](https://opendal.apache.org/docs/)
+- [Crate on crates.io](https://crates.io/crates/opendal-service-mini-moka)
+- [Apache OpenDAL core documentation](https://docs.rs/opendal-core/0.60.0)
 
 ## License
 
