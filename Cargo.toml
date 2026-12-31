@@ -13,12 +13,15 @@
 # limitations under the License.
 
 [package]
-description = "Community-supported mini-moka service implementation for Apache OpenDAL"
+description = "Community-maintained mini-moka service implementation for Apache OpenDAL"
 name = "opendal-service-mini-moka"
 readme = "README.md"
 
+documentation = "https://docs.rs/opendal-service-mini-moka"
 edition = "2024"
 homepage = "https://github.com/opendal-contrib/opendal-service-mini-moka"
+keywords = ["opendal", "mini-moka", "cache", "storage"]
+categories = ["caching", "data-structures"]
 license = "Apache-2.0"
 repository = "https://github.com/opendal-contrib/opendal-service-mini-moka"
 rust-version = "1.95"
